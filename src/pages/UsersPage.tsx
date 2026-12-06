@@ -54,12 +54,12 @@ export default function UsersPage() {
   const { data: enrollments, isLoading: loadingEnroll } = useEnrollments(
     { user_id: enrollUserId ?? 0 }, { enabled: enrollUserId !== null }
   )
-  const { data: courses } = useCourses()
+  const { data: coursesData } = useCourses({ limit: 500 })
+  const courses = useMemo(() => coursesData?.items ?? [], [coursesData])
   const [selectedCourseId, setSelectedCourseId] = useState<string | number>('')
   const createEnrollment = useCreateEnrollment()
   const deleteEnrollment = useDeleteEnrollment()
   const courseMap = useMemo(() => {
-    if (!courses) return {} as Record<number, string>
     return Object.fromEntries(courses.map((c) => [c.id, c.title]))
   }, [courses])
   const enrolledCourseIds = useMemo(() => new Set(enrollments?.map((e) => e.course_id) ?? []), [enrollments])
